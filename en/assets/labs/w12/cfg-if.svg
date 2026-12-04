@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1080" viewBox="0 0 1440 1080" role="img" aria-labelledby="title desc">
+<title id="title">Control Flow for if Without else</title>
+<desc id="desc">Execute the if body when the condition is true; otherwise, skip it.</desc>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #172b4d; }
+    .heading { font-size: 32px; font-weight: 700; }
+    .block { font-family: "Courier New", Courier, monospace; font-size: 25px; font-weight: 700; }
+    .code { font-family: "Courier New", Courier, monospace; }
+    .edge { fill: none; stroke: #334155; stroke-width: 3; stroke-linejoin: round; marker-end: url(#arrow); }
+    .label { font-size: 21px; font-weight: 600; }
+    .note { font-size: 22px; }
+  </style>
+</defs>
+<rect x="1" y="1" width="1438" height="1078" rx="16" fill="#fff" stroke="#d6dee8" stroke-width="2"/>
+<rect x="160" y="20" width="1120" height="64" rx="16" fill="#dcedfa" stroke="#6690b1" stroke-width="2"/>
+<text x="720" y="62" text-anchor="middle" class="heading">Control Flow for if Without else</text>
+<path d="M 556,330 L 370,620" class="edge"/>
+<path d="M 884,330 L 1095,650" class="edge"/>
+<path d="M 670,706 L 820,708" class="edge"/>
+<g id="entry">
+<rect x="310" y="130" width="820" height="200" rx="14" fill="#fbfcfe" stroke="#536579" stroke-width="2.5"/>
+<path d="M324 130 H1116 Q1130 130 1130 144 V174 H310 V144 Q310 130 324 130 Z" fill="#e4defa"/>
+<path d="M310 174 H1130" stroke="#536579" stroke-width="2"/>
+<text x="328" y="161" class="block">entry</text>
+<text x="328" y="203" font-size="21.00px" class="code" xml:space="preserve">%result.addr = alloca i32</text>
+<text x="328" y="231" font-size="21.00px" class="code" xml:space="preserve">store i32 %x, ptr %result.addr</text>
+<text x="328" y="259" font-size="21.00px" class="code" xml:space="preserve">%initial = load i32, ptr %result.addr</text>
+<text x="328" y="287" font-size="21.00px" class="code" xml:space="preserve">%cond = icmp slt i32 %initial, 0</text>
+<text x="328" y="315" font-size="21.00px" class="code" xml:space="preserve">br i1 %cond, label %if.then, label %if.end</text>
+</g>
+<g id="if.then">
+<rect x="70" y="620" width="600" height="172" rx="14" fill="#fbfcfe" stroke="#536579" stroke-width="2.5"/>
+<path d="M84 620 H656 Q670 620 670 634 V664 H70 V634 Q70 620 84 620 Z" fill="#e4defa"/>
+<path d="M70 664 H670" stroke="#536579" stroke-width="2"/>
+<text x="88" y="651" class="block">if.then</text>
+<text x="88" y="693" font-size="21.00px" class="code" xml:space="preserve">%old = load i32, ptr %result.addr</text>
+<text x="88" y="721" font-size="21.00px" class="code" xml:space="preserve">%negative = sub i32 0, %old</text>
+<text x="88" y="749" font-size="21.00px" class="code" xml:space="preserve">store i32 %negative, ptr %result.addr</text>
+<text x="88" y="777" font-size="21.00px" class="code" xml:space="preserve">br label %if.end</text>
+</g>
+<g id="if.end">
+<rect x="820" y="650" width="550" height="116" rx="14" fill="#fbfcfe" stroke="#536579" stroke-width="2.5"/>
+<path d="M834 650 H1356 Q1370 650 1370 664 V694 H820 V664 Q820 650 834 650 Z" fill="#e4defa"/>
+<path d="M820 694 H1370" stroke="#536579" stroke-width="2"/>
+<text x="838" y="681" class="block">if.end</text>
+<text x="838" y="723" font-size="21.00px" class="code" xml:space="preserve">%result = load i32, ptr %result.addr</text>
+<text x="838" y="751" font-size="21.00px" class="code" xml:space="preserve">ret i32 %result</text>
+</g>
+<rect x="344" y="456" width="72" height="32" rx="8" fill="#fff0b3" stroke="#a88a36"/>
+<text x="380" y="479" text-anchor="middle" class="label">true</text>
+<rect x="1058" y="456" width="84" height="32" rx="8" fill="#fff0b3" stroke="#a88a36"/>
+<text x="1100" y="479" text-anchor="middle" class="label">false</text>
+<rect x="685" y="651" width="120" height="32" rx="8" fill="#fff0b3" stroke="#a88a36"/>
+<text x="745" y="674" text-anchor="middle" class="label">continue</text>
+<rect x="60" y="998" width="1320" height="58" rx="14" fill="#e4f5ec" stroke="#78a48a" stroke-width="2"/>
+<text x="720" y="1035" text-anchor="middle" font-size="22px">Execute the if body when the condition is true; otherwise, skip it.</text>
+</svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1240" viewBox="0 0 1440 1240" role="img" aria-labelledby="title desc">
+<title id="title">Control Flow for while</title>
+<desc id="desc">After executing the body, follow the back edge to test the condition again.</desc>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #172b4d; }
+    .heading { font-size: 32px; font-weight: 700; }
+    .block { font-family: "Courier New", Courier, monospace; font-size: 25px; font-weight: 700; }
+    .code { font-family: "Courier New", Courier, monospace; }
+    .edge { fill: none; stroke: #334155; stroke-width: 3; stroke-linejoin: round; marker-end: url(#arrow); }
+    .label { font-size: 21px; font-weight: 600; }
+    .note { font-size: 22px; }
+  </style>
+</defs>
+<rect x="1" y="1" width="1438" height="1238" rx="16" fill="#fff" stroke="#d6dee8" stroke-width="2"/>
+<rect x="160" y="20" width="1120" height="64" rx="16" fill="#dcedfa" stroke="#6690b1" stroke-width="2"/>
+<text x="720" y="62" text-anchor="middle" class="heading">Control Flow for while</text>
+<path d="M 720,320 L 720,440" class="edge"/>
+<path d="M 556,584 L 485,780" class="edge"/>
+<path d="M 966,584 L 1155,780" class="edge"/>
+<path d="M 120,908 L 55,908 L 55,512 L 310,512" class="edge"/>
+<g id="entry">
+<rect x="380" y="120" width="680" height="200" rx="14" fill="#fbfcfe" stroke="#536579" stroke-width="2.5"/>
+<path d="M394 120 H1046 Q1060 120 1060 134 V164 H380 V134 Q380 120 394 120 Z" fill="#e4defa"/>
+<path d="M380 164 H1060" stroke="#536579" stroke-width="2"/>
+<text x="398" y="151" class="block">entry</text>
+<text x="398" y="193" font-size="21.00px" class="code" xml:space="preserve">%i.addr = alloca i32</text>
+<text x="398" y="221" font-size="21.00px" class="code" xml:space="preserve">%sum.addr = alloca i32</text>
+<text x="398" y="249" font-size="21.00px" class="code" xml:space="preserve">store i32 1, ptr %i.addr</text>
+<text x="398" y="277" font-size="21.00px" class="code" xml:space="preserve">store i32 0, ptr %sum.addr</text>
+<text x="398" y="305" font-size="21.00px" class="code" xml:space="preserve">br label %while.cond</text>
+</g>
+<g id="while.cond">
+<rect x="310" y="440" width="820" height="144" rx="14" fill="#fbfcfe" stroke="#536579" stroke-width="2.5"/>
+<path d="M324 440 H1116 Q1130 440 1130 454 V484 H310 V454 Q310 440 324 440 Z" fill="#e4defa"/>
+<path d="M310 484 H1130" stroke="#536579" stroke-width="2"/>
+<text x="328" y="471" class="block">while.cond</text>
+<text x="328" y="513" font-size="21.00px" class="code" xml:space="preserve">%i.cond = load i32, ptr %i.addr</text>
+<text x="328" y="541" font-size="21.00px" class="code" xml:space="preserve">%cond = icmp sle i32 %i.cond, 5</text>
+<text x="328" y="569" font-size="21.00px" class="code" xml:space="preserve">br i1 %cond, label %while.body, label %while.end</text>
+</g>
+<g id="while.body">
+<rect x="120" y="780" width="730" height="256" rx="14" fill="#fbfcfe" stroke="#536579" stroke-width="2.5"/>
+<path d="M134 780 H836 Q850 780 850 794 V824 H120 V794 Q120 780 134 780 Z" fill="#e4defa"/>
+<path d="M120 824 H850" stroke="#536579" stroke-width="2"/>
+<text x="138" y="811" class="block">while.body</text>
+<text x="138" y="853" font-size="21.00px" class="code" xml:space="preserve">%i.current = load i32, ptr %i.addr</text>
+<text x="138" y="881" font-size="21.00px" class="code" xml:space="preserve">%sum.current = load i32, ptr %sum.addr</text>
+<text x="138" y="909" font-size="21.00px" class="code" xml:space="preserve">%sum.next = add i32 %sum.current, %i.current</text>
+<text x="138" y="937" font-size="21.00px" class="code" xml:space="preserve">store i32 %sum.next, ptr %sum.addr</text>
+<text x="138" y="965" font-size="21.00px" class="code" xml:space="preserve">%i.next = add i32 %i.current, 1</text>
+<text x="138" y="993" font-size="21.00px" class="code" xml:space="preserve">store i32 %i.next, ptr %i.addr</text>
+<text x="138" y="1021" font-size="21.00px" class="code" xml:space="preserve">br label %while.cond</text>
+</g>
+<g id="while.end">
+<rect x="930" y="780" width="450" height="116" rx="14" fill="#fbfcfe" stroke="#536579" stroke-width="2.5"/>
+<path d="M944 780 H1366 Q1380 780 1380 794 V824 H930 V794 Q930 780 944 780 Z" fill="#e4defa"/>
+<path d="M930 824 H1380" stroke="#536579" stroke-width="2"/>
+<text x="948" y="811" class="block">while.end</text>
+<text x="948" y="853" font-size="20.23px" class="code" xml:space="preserve">%result = load i32, ptr %sum.addr</text>
+<text x="948" y="881" font-size="20.23px" class="code" xml:space="preserve">ret i32 %result</text>
+</g>
+<rect x="394" y="671" width="72" height="32" rx="8" fill="#fff0b3" stroke="#a88a36"/>
+<text x="430" y="694" text-anchor="middle" class="label">true</text>
+<rect x="1098" y="671" width="84" height="32" rx="8" fill="#fff0b3" stroke="#a88a36"/>
+<text x="1140" y="694" text-anchor="middle" class="label">false</text>
+<rect x="64" y="681" width="132" height="32" rx="8" fill="#fff0b3" stroke="#a88a36"/>
+<text x="130" y="704" text-anchor="middle" class="label">back edge</text>
+<rect x="60" y="1158" width="1320" height="58" rx="14" fill="#e4f5ec" stroke="#78a48a" stroke-width="2"/>
+<text x="720" y="1195" text-anchor="middle" font-size="22px">After executing the body, follow the back edge to test the condition again.</text>
+</svg>

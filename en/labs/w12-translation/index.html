@@ -1,0 +1,2722 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://sqlab-sustech.github.io/CS323-Compilers-2026F-docs/en/labs/w12-translation/">
+      
+      
+        <link rel="prev" href="../w11-translation/">
+      
+      
+        <link rel="next" href="../../env/">
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.0, mkdocs-material-9.5.27">
+    
+    
+      
+        <title>Week 12 - Translation 2 - Compiler Lab Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.6543a935.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#week-12-control-flow-in-llvm-ir" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="Compiler Lab Documentation" class="md-header__button md-logo" aria-label="Compiler Lab Documentation" data-md-component="logo">
+      
+  <img src="../../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Compiler Lab Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Week 12 - Translation 2
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var media,input,key,value,palette=__md_get("__palette");if(palette&&palette.color){"(prefers-color-scheme)"===palette.color.media&&(media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']"),palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent"));for([key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04M18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12m-2.62 7 1.62-4.33L19.12 17h-3.24Z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../labs/w12-translation/" hreflang="zh" class="md-select__link">
+              中文
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../w1-intro/" class="md-tabs__link">
+          
+  
+  Weekly Labs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../env/" class="md-tabs__link">
+          
+  
+  Environment Setup
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Compiler Lab Documentation" class="md-nav__button md-logo" aria-label="Compiler Lab Documentation" data-md-component="logo">
+      
+  <img src="../../../assets/logo.png" alt="logo">
+
+    </a>
+    Compiler Lab Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Weekly Labs
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Weekly Labs
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../w1-intro/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Week 1 - Introduction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../w2-lex_p1/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Week 2 - Lexer 1
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../w3-lex_p2/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Week 3 - Lexer 2
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../w4-parser/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Week 4 - Parser 1
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../w5-parser/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Week 5 - Parser 2
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../w6-symbol/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Week 7 - Semantic Part 1 - Symbol Table
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../w7-semantic/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Week 8 - Semantic Part 2 - Type Checking
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../w9-semantic/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Week 9 - Semantic Part 3 - Expression
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../w10-runtime-llvmir/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Week 10 - LLVM IR
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../w11-translation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Week 11 - Translation 1
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Week 12 - Translation 2
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Week 12 - Translation 2
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-from-straight-line-execution-to-control-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. From Straight-Line Execution to Control Flow
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. From Straight-Line Execution to Control Flow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-why-was-one-basic-block-enough-before" class="md-nav__link">
+    <span class="md-ellipsis">
+      1.1 Why Was One Basic Block Enough Before?
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-control-flow-graphs-cfgs" class="md-nav__link">
+    <span class="md-ellipsis">
+      1.2 Control Flow Graphs (CFGs)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-how-does-control-move-between-basic-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      1.3 How Does Control Move Between Basic Blocks?
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-testing-conditions-with-icmp-and-br" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Testing Conditions with icmp and br
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Testing Conditions with icmp and br">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-icmp-integer-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 icmp: Integer Comparison
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-br-choosing-an-execution-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 br: Choosing an Execution Path
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-translating-if-statements-into-llvm-ir" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Translating if Statements into LLVM IR
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Translating if Statements into LLVM IR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-an-if-without-an-else" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.1 An if Without an else
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-an-if-with-an-else" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.2 An if with an else
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-translating-while-loops-into-llvm-ir" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Translating while Loops into LLVM IR
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Translating while Loops into LLVM IR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-the-control-flow-structure-of-a-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.1 The Control Flow Structure of a Loop
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-the-corresponding-llvm-ir" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.2 The Corresponding LLVM IR
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-why-does-a-loop-need-a-back-edge" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.3 Why Does a Loop Need a Back Edge?
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-putting-it-together-translating-gcd-into-llvm-ir" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Putting It Together: Translating GCD into LLVM IR
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Putting It Together: Translating GCD into LLVM IR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-identify-the-basic-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.1 Identify the Basic Blocks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-complete-llvm-ir" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.2 Complete LLVM IR
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-what-have-we-learned-so-far" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.3 What Have We Learned So Far?
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-merging-values-from-different-paths-with-phi" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Merging Values from Different Paths with phi
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Merging Values from Different Paths with phi">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-why-do-we-need-phi" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1 Why Do We Need phi?
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-phi-selecting-a-value-by-predecessor-block" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2 phi: Selecting a Value by Predecessor Block
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-phi-in-loops-initial-and-updated-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.3 phi in Loops: Initial and Updated Values
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-ssa-in-loops-why-can-an-instruction-execute-more-than-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.4 SSA in Loops: Why Can an Instruction Execute More Than Once?
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65-alloca-and-phi-which-approach-should-we-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.5 alloca and phi: Which Approach Should We Use?
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-short-circuit-evaluation-control-flow-within-expressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Short-Circuit Evaluation: Control Flow Within Expressions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Short-Circuit Evaluation: Control Flow Within Expressions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-implementing-short-circuit-evaluation-with-basic-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1 Implementing Short-Circuit Evaluation with Basic Blocks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-short-circuit-evaluation-of" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2 Short-Circuit Evaluation of ||
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-what-if-a-logical-expression-must-produce-a-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3 What If a Logical Expression Must Produce a Value?
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      8. Summary
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Summary">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basic-blocks-and-control-flow-graphs" class="md-nav__link">
+    <span class="md-ellipsis">
+      Basic Blocks and Control Flow Graphs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conditional-branches" class="md-nav__link">
+    <span class="md-ellipsis">
+      Conditional Branches
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#branches-and-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      Branches and Loops
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#values-from-different-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      Values from Different Paths
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#short-circuit-evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      Short-Circuit Evaluation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Environment Setup
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Environment Setup
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../env/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Alternative Environments
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Alternative Environments
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../env/setup/wsl/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Windows WSL
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../env/setup/macos-native/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Native macOS
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-from-straight-line-execution-to-control-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. From Straight-Line Execution to Control Flow
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. From Straight-Line Execution to Control Flow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-why-was-one-basic-block-enough-before" class="md-nav__link">
+    <span class="md-ellipsis">
+      1.1 Why Was One Basic Block Enough Before?
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-control-flow-graphs-cfgs" class="md-nav__link">
+    <span class="md-ellipsis">
+      1.2 Control Flow Graphs (CFGs)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-how-does-control-move-between-basic-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      1.3 How Does Control Move Between Basic Blocks?
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-testing-conditions-with-icmp-and-br" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Testing Conditions with icmp and br
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Testing Conditions with icmp and br">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-icmp-integer-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.1 icmp: Integer Comparison
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-br-choosing-an-execution-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.2 br: Choosing an Execution Path
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-translating-if-statements-into-llvm-ir" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Translating if Statements into LLVM IR
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Translating if Statements into LLVM IR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-an-if-without-an-else" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.1 An if Without an else
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-an-if-with-an-else" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.2 An if with an else
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-translating-while-loops-into-llvm-ir" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Translating while Loops into LLVM IR
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Translating while Loops into LLVM IR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-the-control-flow-structure-of-a-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.1 The Control Flow Structure of a Loop
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-the-corresponding-llvm-ir" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.2 The Corresponding LLVM IR
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-why-does-a-loop-need-a-back-edge" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.3 Why Does a Loop Need a Back Edge?
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-putting-it-together-translating-gcd-into-llvm-ir" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Putting It Together: Translating GCD into LLVM IR
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Putting It Together: Translating GCD into LLVM IR">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-identify-the-basic-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.1 Identify the Basic Blocks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-complete-llvm-ir" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.2 Complete LLVM IR
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-what-have-we-learned-so-far" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.3 What Have We Learned So Far?
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-merging-values-from-different-paths-with-phi" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Merging Values from Different Paths with phi
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Merging Values from Different Paths with phi">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-why-do-we-need-phi" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1 Why Do We Need phi?
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-phi-selecting-a-value-by-predecessor-block" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2 phi: Selecting a Value by Predecessor Block
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-phi-in-loops-initial-and-updated-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.3 phi in Loops: Initial and Updated Values
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-ssa-in-loops-why-can-an-instruction-execute-more-than-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.4 SSA in Loops: Why Can an Instruction Execute More Than Once?
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65-alloca-and-phi-which-approach-should-we-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.5 alloca and phi: Which Approach Should We Use?
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-short-circuit-evaluation-control-flow-within-expressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Short-Circuit Evaluation: Control Flow Within Expressions
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Short-Circuit Evaluation: Control Flow Within Expressions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-implementing-short-circuit-evaluation-with-basic-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.1 Implementing Short-Circuit Evaluation with Basic Blocks
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-short-circuit-evaluation-of" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.2 Short-Circuit Evaluation of ||
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-what-if-a-logical-expression-must-produce-a-value" class="md-nav__link">
+    <span class="md-ellipsis">
+      7.3 What If a Logical Expression Must Produce a Value?
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      8. Summary
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Summary">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basic-blocks-and-control-flow-graphs" class="md-nav__link">
+    <span class="md-ellipsis">
+      Basic Blocks and Control Flow Graphs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conditional-branches" class="md-nav__link">
+    <span class="md-ellipsis">
+      Conditional Branches
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#branches-and-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      Branches and Loops
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#values-from-different-paths" class="md-nav__link">
+    <span class="md-ellipsis">
+      Values from Different Paths
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#short-circuit-evaluation" class="md-nav__link">
+    <span class="md-ellipsis">
+      Short-Circuit Evaluation
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+<h1 id="week-12-control-flow-in-llvm-ir">Week 12 — Control Flow in LLVM IR<a class="headerlink" href="#week-12-control-flow-in-llvm-ir" title="Permanent link">&para;</a></h1>
+<p>Last week, we learned how to translate SPL expressions, assignments, and variables into LLVM IR. We also saw that LLVM IR organizes instructions into basic blocks, each of which must end with a terminator instruction.</p>
+<p>Most of our examples so far have followed a straight line: evaluate an expression, store its result, perform the next calculation, and eventually return.</p>
+<p>Real programs often need more than that. They may choose an execution path based on a condition or execute a section of code repeatedly. For example, <code>if-else</code> selects between branches, while <code>while</code> repeatedly executes a loop body.</p>
+<p><strong>This week's question is: how do we translate control flow constructs in the source program into LLVM IR?</strong></p>
+<p>We will start with conditions and branches between basic blocks, then work through conditional statements, loops, and the merging of values from different execution paths. Finally, we will explore short-circuit evaluation in logical expressions and its role in generating control flow.</p>
+<p>The following SPL program will serve as a running example. It computes the greatest common divisor of two integers by repeated subtraction:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kt">int</span><span class="w"> </span><span class="nf">gcd</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">48</span><span class="p">;</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">18</span><span class="p">;</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">            </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">            </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">}</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">gcd</span><span class="p">();</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">}</span>
+</code></pre></div>
+<p>The program initializes <code>a</code> to <code>48</code> and <code>b</code> to <code>18</code>. As long as <code>b</code> is nonzero, it compares <code>a</code> and <code>b</code> to decide which subtraction to perform:</p>
+<ul>
+<li>If <code>a &gt; b</code>, execute <code>a = a - b</code>.</li>
+<li>Otherwise, execute <code>b = b - a</code>.</li>
+</ul>
+<p>When <code>b</code> reaches <code>0</code>, the loop ends and the function returns <code>a</code>. The final result is <code>6</code>.</p>
+<p>This program brings together the main topics for this week: comparisons, conditional branches, loops, jumps between basic blocks, and variable updates along different execution paths.</p>
+<h2 id="1-from-straight-line-execution-to-control-flow">1. From Straight-Line Execution to Control Flow<a class="headerlink" href="#1-from-straight-line-execution-to-control-flow" title="Permanent link">&para;</a></h2>
+<h3 id="11-why-was-one-basic-block-enough-before">1.1 Why Was One Basic Block Enough Before?<a class="headerlink" href="#11-why-was-one-basic-block-enough-before" title="Permanent link">&para;</a></h3>
+<p>Recall this example from Week 10:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kt">int</span><span class="w"> </span><span class="nf">product</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">}</span>
+</code></pre></div>
+<p>Its LLVM IR is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">define</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@product</span><span class="p">(</span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nl">entry:</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nv">%result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">mul</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="nv">%b</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%result</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">}</span>
+</code></pre></div>
+<p>The entire function consists of a single basic block, <code>entry</code>. Execution starts here, performs the multiplication, and returns the result.</p>
+<p>The execution order is straightforward:</p>
+<p><img alt="Straight-line execution in one basic block compared with a conditional branch across multiple blocks" src="../../assets/labs/w12/cfg-basic-vs-branch.svg" /></p>
+<p>There are no alternative paths to consider: the instructions always execute in order.</p>
+<p>Now add a condition:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kt">int</span><span class="w"> </span><span class="nf">choose</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">}</span>
+</code></pre></div>
+<p>The program now has more than one possible execution path. It must first test whether <code>a &gt; b</code>, then choose a branch.</p>
+<p>The order of instructions in the file is therefore no longer enough to describe the program's behavior. LLVM IR must also specify <strong>which basic block to execute after the current block ends</strong>.</p>
+<p>This is the role of <strong>control flow</strong>.</p>
+<h3 id="12-control-flow-graphs-cfgs">1.2 Control Flow Graphs (CFGs)<a class="headerlink" href="#12-control-flow-graphs-cfgs" title="Permanent link">&para;</a></h3>
+<p>A <strong>control flow graph (CFG)</strong> describes the possible execution paths through a program.</p>
+<p>In a CFG:</p>
+<ul>
+<li>A <strong>node</strong> represents a basic block.</li>
+<li>A <strong>directed edge</strong> represents a possible transfer of control from one basic block to another.</li>
+</ul>
+<p>A function with no branches, for example, has a CFG with a single node. A function with conditional branches may have several nodes and multiple paths through them.</p>
+<p>A CFG describes the paths that execution <em>may</em> take, rather than the particular path taken during one run.</p>
+<p>An <code>if</code> statement, for example, may offer two paths, but a particular execution normally follows only one of them.</p>
+<h3 id="13-how-does-control-move-between-basic-blocks">1.3 How Does Control Move Between Basic Blocks?<a class="headerlink" href="#13-how-does-control-move-between-basic-blocks" title="Permanent link">&para;</a></h3>
+<p>In Week 10, we learned that every basic block must end with a terminator instruction.</p>
+<p>This week, we will focus on another terminator: <code>br</code>.</p>
+<p>The two terminators we need most often at this stage are:</p>
+<table>
+<thead>
+<tr>
+<th>Instruction</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ret</code></td>
+<td>End the current function and return its result to the caller</td>
+</tr>
+<tr>
+<td><code>br</code></td>
+<td>Transfer control to a specified basic block</td>
+</tr>
+</tbody>
+</table>
+<p>The distinction matters: <code>br</code> transfers control between basic blocks within the current function, whereas <code>ret</code> ends the function.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.cond</span>
+</code></pre></div>
+<p>branches directly to the <code>while.cond</code> block. By contrast:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%result</span>
+</code></pre></div>
+<p>ends the current function and returns <code>%result</code> to its caller.</p>
+<p><strong><code>ret</code> does not branch to another basic block in the current function.</strong></p>
+<p>For example, when <code>main</code> executes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">%result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">call</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@gcd</span><span class="p">()</span>
+</code></pre></div>
+<p>execution enters <code>gcd</code>. When <code>gcd</code> executes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%answer</span>
+</code></pre></div>
+<p>execution resumes in <code>main</code> after the <code>call</code> instruction, with the returned value available as <code>%result</code>.</p>
+<p>Function calls and branches between basic blocks therefore operate at different levels. <code>call</code> invokes a function, and <code>ret</code> returns to its caller; <code>br</code> transfers control within a function.</p>
+<div class="admonition note">
+<p class="admonition-title">Basic Blocks and Terminator Instructions</p>
+<p>LLVM IR requires every basic block to end with a terminator instruction.</p>
+<p>A terminator marks the end of a block and specifies what happens next in the control flow.</p>
+<p>Common terminators include:</p>
+<ul>
+<li><code>ret</code>: return from the current function.</li>
+<li><code>br</code>: branch conditionally or unconditionally.</li>
+<li><code>switch</code>: select a branch target based on an integer value.</li>
+<li><code>unreachable</code>: mark a point that execution must never reach.</li>
+</ul>
+<p>We will mainly use <code>ret</code> and <code>br</code> this week and leave the other instructions for later.</p>
+</div>
+<h2 id="2-testing-conditions-with-icmp-and-br">2. Testing Conditions with <code>icmp</code> and <code>br</code><a class="headerlink" href="#2-testing-conditions-with-icmp-and-br" title="Permanent link">&para;</a></h2>
+<p>Before introducing <code>if</code> and <code>while</code>, we need to answer a question:</p>
+<p><strong>How does LLVM IR test whether a condition is true?</strong></p>
+<p>In SPL, we can simply write:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span>
+</code></pre></div>
+<p>LLVM IR requires us to specify the comparison, the operand type, and the result explicitly.</p>
+<h3 id="21-icmp-integer-comparison">2.1 <code>icmp</code>: Integer Comparison<a class="headerlink" href="#21-icmp-integer-comparison" title="Permanent link">&para;</a></h3>
+<p>LLVM IR uses the <code>icmp</code> instruction to compare integers. For example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nv">%cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">sgt</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="nv">%b</span>
+</code></pre></div>
+<p>compares two <code>i32</code> integers and tests whether <code>%a</code> is greater than <code>%b</code>.</p>
+<p>Here:</p>
+<ul>
+<li><code>icmp</code> specifies an integer comparison.</li>
+<li><code>sgt</code> means <em>signed greater than</em>.</li>
+<li><code>i32</code> specifies that both operands are 32-bit integers.</li>
+<li><code>%a</code> and <code>%b</code> are the values being compared.</li>
+<li><code>%cond</code> is the result of the comparison.</li>
+</ul>
+<p><strong>The result of <code>icmp</code> has type <code>i1</code>.</strong></p>
+<p><code>i1</code> is a one-bit integer type that can represent <code>0</code> or <code>1</code>. In a condition, these correspond to false and true, respectively.</p>
+<p>The following predicates cover common integer comparisons in SPL:</p>
+<table>
+<thead>
+<tr>
+<th>Predicate</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eq</code></td>
+<td>Equal</td>
+</tr>
+<tr>
+<td><code>ne</code></td>
+<td>Not equal</td>
+</tr>
+<tr>
+<td><code>sgt</code></td>
+<td>Signed greater than</td>
+</tr>
+<tr>
+<td><code>sge</code></td>
+<td>Signed greater than or equal</td>
+</tr>
+<tr>
+<td><code>slt</code></td>
+<td>Signed less than</td>
+</tr>
+<tr>
+<td><code>sle</code></td>
+<td>Signed less than or equal</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>s</code> prefix indicates that the operands are interpreted as signed integers.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">%cond1</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">sgt</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="nv">%b</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nv">%cond2</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">sle</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="nv">%b</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nv">%cond3</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">eq</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="m">0</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nv">%cond4</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">ne</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b</span><span class="p">,</span><span class="w"> </span><span class="m">0</span>
+</code></pre></div>
+<p>These comparisons correspond to:</p>
+<ul>
+<li><code>%a &gt; %b</code></li>
+<li><code>%a &lt;= %b</code></li>
+<li><code>%a == 0</code></li>
+<li><code>%b != 0</code></li>
+</ul>
+<p>We can therefore translate SPL relational expressions into <code>icmp</code> instructions.</p>
+<div class="admonition note">
+<p class="admonition-title">Why Use sgt Rather Than ugt?</p>
+<p>LLVM IR distinguishes between signed and unsigned integer comparisons.</p>
+<ul>
+<li><code>sgt</code> interprets the operands as signed integers and tests whether the first is greater than the second.</li>
+<li><code>ugt</code> performs the same test with the operands interpreted as unsigned integers.</li>
+</ul>
+<p>For example, a 32-bit pattern whose most significant bit is <code>1</code> represents a negative number when interpreted as signed, but a large positive number when interpreted as unsigned.</p>
+<p>The two comparisons can therefore produce different results.</p>
+<p>The <code>int</code> type in this course uses signed integer semantics, so we use predicates such as <code>sgt</code> and <code>slt</code>.</p>
+</div>
+<h3 id="22-br-choosing-an-execution-path">2.2 <code>br</code>: Choosing an Execution Path<a class="headerlink" href="#22-br-choosing-an-execution-path" title="Permanent link">&para;</a></h3>
+<p>A comparison instruction only produces a result; it does not change the execution path.</p>
+<p>To choose a basic block based on that result, we also need <code>br</code>.</p>
+<p>LLVM IR provides two common forms of <code>br</code>.</p>
+<p><strong>Unconditional branch:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%destination</span>
+</code></pre></div>
+<p>This transfers control directly to <code>destination</code>, without testing a condition.</p>
+<p><strong>Conditional branch:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%cond</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.then</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.else</span>
+</code></pre></div>
+<p>This selects a target based on <code>%cond</code>:</p>
+<ul>
+<li>If <code>%cond</code> is true, branch to <code>%if.then</code>.</li>
+<li>If <code>%cond</code> is false, branch to <code>%if.else</code>.</li>
+</ul>
+<p>A conditional branch requires an <code>i1</code> condition. We therefore usually generate an <code>i1</code> with <code>icmp</code> and pass it to <code>br</code>.</p>
+<p>Together, these instructions:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nv">%cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">sgt</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="nv">%b</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%cond</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.then</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.else</span>
+</code></pre></div>
+<p>express the condition test and branch selection for:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">    </span><span class="c1">// ...</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">    </span><span class="c1">// ...</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Remember: <code>icmp</code> evaluates the comparison; <code>br</code> selects the path.</strong> Together, they implement a conditional branch.</p>
+<h2 id="3-translating-if-statements-into-llvm-ir">3. Translating <code>if</code> Statements into LLVM IR<a class="headerlink" href="#3-translating-if-statements-into-llvm-ir" title="Permanent link">&para;</a></h2>
+<p>Now that we can compare values and branch between basic blocks, we can translate SPL <code>if</code> statements into LLVM IR.</p>
+<h3 id="31-an-if-without-an-else">3.1 An <code>if</code> Without an <code>else</code><a class="headerlink" href="#31-an-if-without-an-else" title="Permanent link">&para;</a></h3>
+<p>Start with a simple example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kt">int</span><span class="w"> </span><span class="nf">makePositive</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">    </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="w">        </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="p">}</span>
+</code></pre></div>
+<p>The program stores <code>x</code> in <code>result</code>, then tests whether <code>result</code> is less than <code>0</code>.</p>
+<p>If the condition is true, it negates <code>result</code>. Otherwise, it skips the body of the <code>if</code> and continues to the <code>return</code> statement.</p>
+<p>There are two possible paths:</p>
+<ul>
+<li>Condition true: execute the <code>if</code> body, then continue with the following statements.</li>
+<li>Condition false: skip the <code>if</code> body and continue with the following statements.</li>
+</ul>
+<p>The CFG is:</p>
+<p><img alt="An if statement whose true path executes the body and whose false path goes directly to if.end" src="../../assets/labs/w12/cfg-if.svg" /></p>
+<p>Using the <code>alloca</code>, <code>load</code>, and <code>store</code> approach from Week 10, we can generate:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">define</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@makePositive</span><span class="p">(</span><span class="kt">i32</span><span class="w"> </span><span class="nv">%x</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="nl">entry:</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">    </span><span class="nv">%result.addr</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">alloca</span><span class="w"> </span><span class="kt">i32</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%x</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%result.addr</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">    </span><span class="nv">%initial</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%result.addr</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">    </span><span class="nv">%cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">slt</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%initial</span><span class="p">,</span><span class="w"> </span><span class="m">0</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%cond</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.then</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="nl">if.then:</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="w">    </span><span class="nv">%old</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%result.addr</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a><span class="w">    </span><span class="nv">%negative</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">sub</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="nv">%old</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%negative</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%result.addr</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="nl">if.end:</span>
+<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a><span class="w">    </span><span class="nv">%result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%result.addr</span>
+<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%result</span>
+<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a><span class="p">}</span>
+</code></pre></div>
+<p>Follow the execution block by block:</p>
+<ol>
+<li><code>entry</code>: allocate storage for the local variable, store its initial value, and test the condition.</li>
+<li><code>if.then</code>: if the condition is true, negate the value and store the result back in the same location.</li>
+<li><code>if.end</code>: both paths reach this block, which reads <code>result</code> and returns it.</li>
+</ol>
+<p>One detail matters here:</p>
+<p><strong>The program needs an explicit execution path even when the condition is false.</strong></p>
+<p>In this example, a false condition branches directly to <code>if.end</code>. A true condition enters <code>if.then</code>, which also branches to <code>if.end</code> after executing its instructions.</p>
+<p>The two paths therefore merge at <code>if.end</code>.</p>
+<h3 id="32-an-if-with-an-else">3.2 An <code>if</code> with an <code>else</code><a class="headerlink" href="#32-an-if-with-an-else" title="Permanent link">&para;</a></h3>
+<p>Now consider a typical example: finding the larger of two integers.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kt">int</span><span class="w"> </span><span class="nf">max</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">        </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">        </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="p">}</span>
+</code></pre></div>
+<p>The branches perform different assignments:</p>
+<ul>
+<li>If <code>a &gt; b</code>, assign <code>a</code> to <code>result</code>.</li>
+<li>Otherwise, assign <code>b</code> to <code>result</code>.</li>
+</ul>
+<p>After either branch, execution continues with <code>return result</code>.</p>
+<p>The CFG is:</p>
+<p><img alt="An if-else statement with two branches that merge at if.end" src="../../assets/labs/w12/cfg-if-else.svg" /></p>
+<p>Using <code>alloca</code>, <code>load</code>, and <code>store</code>, we can generate:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">define</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@max</span><span class="p">(</span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="nl">entry:</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span><span class="nv">%result.addr</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">alloca</span><span class="w"> </span><span class="kt">i32</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="w">    </span><span class="nv">%cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">sgt</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="nv">%b</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%cond</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.then</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.else</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="nl">if.then:</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%result.addr</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="nl">if.else:</span>
+<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%result.addr</span>
+<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
+<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a><span class="nl">if.end:</span>
+<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="w">    </span><span class="nv">%result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%result.addr</span>
+<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%result</span>
+<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a><span class="p">}</span>
+</code></pre></div>
+<p>The correspondence with the source program is direct:</p>
+<table>
+<thead>
+<tr>
+<th>SPL code or action</th>
+<th>LLVM IR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a &gt; b</code></td>
+<td><code>icmp sgt i32 %a, %b</code></td>
+</tr>
+<tr>
+<td>Choose a branch</td>
+<td><code>br i1</code></td>
+</tr>
+<tr>
+<td><code>result = a</code></td>
+<td><code>store i32 %a, ptr %result.addr</code></td>
+</tr>
+<tr>
+<td><code>result = b</code></td>
+<td><code>store i32 %b, ptr %result.addr</code></td>
+</tr>
+<tr>
+<td><code>return result</code></td>
+<td><code>load</code> followed by <code>ret</code></td>
+</tr>
+</tbody>
+</table>
+<p>This follows the variable representation strategy from Week 10: <code>result</code> always refers to the same storage location, and the branches write different values to it.</p>
+<p><strong>Why do both branches end with <code>br label %if.end</code>?</strong></p>
+<p>LLVM IR does not automatically treat instructions placed after the two blocks as their shared continuation. Every basic block must specify where control goes next.</p>
+<p>Even when both branches continue with the same code, each must explicitly branch to the merge block.</p>
+<p>This is a central rule when generating LLVM IR for <code>if-else</code> statements.</p>
+<div class="admonition warning">
+<p class="admonition-title">Not Every Branch Needs to Reach the Merge Block</p>
+<p>If a branch already ends the function with <code>ret</code>, it does not need an additional branch to <code>if.end</code>.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="p">}</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="p">;</span>
+</code></pre></div>
+<p>When the condition is true, the function returns immediately and never reaches the following code.</p>
+<p>The terminator for each block must therefore reflect the actual control flow. Do not add a <code>br</code> mechanically to every branch.</p>
+</div>
+<h2 id="4-translating-while-loops-into-llvm-ir">4. Translating <code>while</code> Loops into LLVM IR<a class="headerlink" href="#4-translating-while-loops-into-llvm-ir" title="Permanent link">&para;</a></h2>
+<p>We have seen how <code>if-else</code> chooses between execution paths. A <code>while</code> loop introduces another question:</p>
+<p><strong>How do we represent repeated execution of a section of code?</strong></p>
+<p>Consider a program that computes <code>1 + 2 + 3 + 4 + 5</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="kt">int</span><span class="w"> </span><span class="nf">sumToFive</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="w">    </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="w">        </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="w">        </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>
+<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sum</span><span class="p">;</span>
+<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a><span class="p">}</span>
+</code></pre></div>
+<p>After initializing <code>i</code> and <code>sum</code>, the program repeatedly tests <code>i &lt;= 5</code>.</p>
+<p>If the condition is true, it executes the loop body, adding <code>i</code> to <code>sum</code> and incrementing <code>i</code>. Otherwise, it leaves the loop and returns the final result.</p>
+<h3 id="41-the-control-flow-structure-of-a-loop">4.1 The Control Flow Structure of a Loop<a class="headerlink" href="#41-the-control-flow-structure-of-a-loop" title="Permanent link">&para;</a></h3>
+<p>A <code>while</code> loop must choose between paths and return to the condition after executing the body.</p>
+<p>A typical <code>while</code> loop therefore has three basic blocks:</p>
+<ul>
+<li><strong>Condition block (<code>while.cond</code>)</strong>: evaluate the condition and decide whether to enter the body.</li>
+<li><strong>Body block (<code>while.body</code>)</strong>: execute the statements inside the loop.</li>
+<li><strong>Exit block (<code>while.end</code>)</strong>: continue with the code after the loop when the condition is false.</li>
+</ul>
+<p>The CFG is:</p>
+<p><img alt="A while loop with a condition block, a body, an exit, and a back edge from the body to the condition" src="../../assets/labs/w12/cfg-while.svg" /></p>
+<p>The key feature is the <strong>back edge</strong> from the end of the body.</p>
+<p>After executing the body, the program branches back to <code>while.cond</code> to test the condition again.</p>
+<p>The control flow follows this cycle:</p>
+<ol>
+<li>Enter the condition block.</li>
+<li>Test the condition.</li>
+<li>If true, enter the body.</li>
+<li>After executing the body, return to the condition block.</li>
+<li>If false, branch to the exit block.</li>
+</ol>
+<p><strong>The condition must also be tested before the first iteration.</strong> Execution must therefore reach <code>while.cond</code> before entering the body.</p>
+<h3 id="42-the-corresponding-llvm-ir">4.2 The Corresponding LLVM IR<a class="headerlink" href="#42-the-corresponding-llvm-ir" title="Permanent link">&para;</a></h3>
+<p>Using <code>alloca</code>, <code>load</code>, and <code>store</code>, we can translate the program as follows:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="k">define</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@sumToFive</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="nl">entry:</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="w">    </span><span class="nv">%i.addr</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">alloca</span><span class="w"> </span><span class="kt">i32</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="w">    </span><span class="nv">%sum.addr</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">alloca</span><span class="w"> </span><span class="kt">i32</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%i.addr</span>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%sum.addr</span>
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.cond</span>
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>
+<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="nl">while.cond:</span>
+<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a><span class="w">    </span><span class="nv">%i.cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%i.addr</span>
+<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="w">    </span><span class="nv">%cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">sle</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i.cond</span><span class="p">,</span><span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%cond</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.body</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.end</span>
+<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>
+<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a><span class="nl">while.body:</span>
+<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a><span class="w">    </span><span class="nv">%i.current</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%i.addr</span>
+<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a><span class="w">    </span><span class="nv">%sum.current</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%sum.addr</span>
+<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a>
+<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a><span class="w">    </span><span class="nv">%sum.next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">add</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%sum.current</span><span class="p">,</span><span class="w"> </span><span class="nv">%i.current</span>
+<a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%sum.next</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%sum.addr</span>
+<a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a>
+<a id="__codelineno-21-23" name="__codelineno-21-23" href="#__codelineno-21-23"></a><span class="w">    </span><span class="nv">%i.next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">add</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i.current</span><span class="p">,</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-21-24" name="__codelineno-21-24" href="#__codelineno-21-24"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i.next</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%i.addr</span>
+<a id="__codelineno-21-25" name="__codelineno-21-25" href="#__codelineno-21-25"></a>
+<a id="__codelineno-21-26" name="__codelineno-21-26" href="#__codelineno-21-26"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.cond</span>
+<a id="__codelineno-21-27" name="__codelineno-21-27" href="#__codelineno-21-27"></a>
+<a id="__codelineno-21-28" name="__codelineno-21-28" href="#__codelineno-21-28"></a><span class="nl">while.end:</span>
+<a id="__codelineno-21-29" name="__codelineno-21-29" href="#__codelineno-21-29"></a><span class="w">    </span><span class="nv">%result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%sum.addr</span>
+<a id="__codelineno-21-30" name="__codelineno-21-30" href="#__codelineno-21-30"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%result</span>
+<a id="__codelineno-21-31" name="__codelineno-21-31" href="#__codelineno-21-31"></a><span class="p">}</span>
+</code></pre></div>
+<p>Let's examine each block.</p>
+<p><strong><code>entry</code>: initialize the variables</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="m">1</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%i.addr</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%sum.addr</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.cond</span>
+</code></pre></div>
+<p>Initialize the two local variables, then branch to the condition block.</p>
+<p><strong><code>while.cond</code>: decide whether to continue</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="nv">%i.cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%i.addr</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="nv">%cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">sle</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i.cond</span><span class="p">,</span><span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%cond</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.body</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.end</span>
+</code></pre></div>
+<p>Read the current value of <code>i</code> from its storage location and test whether it is less than or equal to <code>5</code>.</p>
+<p>If true, enter the body; otherwise, leave the loop.</p>
+<p><strong><code>while.body</code>: execute the loop body</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="nv">%i.current</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%i.addr</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="nv">%sum.current</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%sum.addr</span>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="nv">%sum.next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">add</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%sum.current</span><span class="p">,</span><span class="w"> </span><span class="nv">%i.current</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%sum.next</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%sum.addr</span>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="nv">%i.next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">add</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i.current</span><span class="p">,</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i.next</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%i.addr</span>
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.cond</span>
+</code></pre></div>
+<p>Compute the new <code>sum</code>, then the new <code>i</code>, and branch unconditionally back to the condition block.</p>
+<p><strong><code>while.end</code>: leave the loop</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="nv">%result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%sum.addr</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%result</span>
+</code></pre></div>
+<p>When the condition is false, execution reaches this block, which reads and returns the final <code>sum</code>.</p>
+<p>We can now translate a complete <code>while</code> loop into LLVM IR.</p>
+<h3 id="43-why-does-a-loop-need-a-back-edge">4.3 Why Does a Loop Need a Back Edge?<a class="headerlink" href="#43-why-does-a-loop-need-a-back-edge" title="Permanent link">&para;</a></h3>
+<p>In the source program:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">    </span><span class="n">sum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="w">    </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="p">}</span>
+</code></pre></div>
+<p>the loop appears as a single statement. In LLVM IR, however, it is implemented through branches between basic blocks.</p>
+<p>There is no need for a dedicated <code>while</code> instruction. The loop works by:</p>
+<ul>
+<li>Using a conditional branch to decide whether to enter the body.</li>
+<li>Using an unconditional branch to return to the condition.</li>
+<li>Taking the false branch to leave the loop.</li>
+</ul>
+<p><strong>A loop is a structure built from basic blocks and control flow transfers, rather than a standalone LLVM IR instruction.</strong></p>
+<div class="admonition tip">
+<p class="admonition-title">Where the Condition Is Tested Matters</p>
+<p>A <code>while</code> loop tests its condition before entering the body, so the body may never execute.</p>
+<p>A <code>do-while</code> loop executes its body first and tests the condition afterward.</p>
+<p>SPL uses <code>while</code>, so the generated control flow must enter the condition block before the body.</p>
+</div>
+<h2 id="5-putting-it-together-translating-gcd-into-llvm-ir">5. Putting It Together: Translating GCD into LLVM IR<a class="headerlink" href="#5-putting-it-together-translating-gcd-into-llvm-ir" title="Permanent link">&para;</a></h2>
+<p>Having covered conditional branches and loops separately, we can return to the greatest common divisor program from the beginning of this week's lab.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="kt">int</span><span class="w"> </span><span class="nf">gcd</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="w">    </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">48</span><span class="p">;</span>
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="w">    </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">18</span><span class="p">;</span>
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a>
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a><span class="w">            </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a><span class="w">            </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-27-14" name="__codelineno-27-14" href="#__codelineno-27-14"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-27-15" name="__codelineno-27-15" href="#__codelineno-27-15"></a>
+<a id="__codelineno-27-16" name="__codelineno-27-16" href="#__codelineno-27-16"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">a</span><span class="p">;</span>
+<a id="__codelineno-27-17" name="__codelineno-27-17" href="#__codelineno-27-17"></a><span class="p">}</span>
+<a id="__codelineno-27-18" name="__codelineno-27-18" href="#__codelineno-27-18"></a>
+<a id="__codelineno-27-19" name="__codelineno-27-19" href="#__codelineno-27-19"></a><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-27-20" name="__codelineno-27-20" href="#__codelineno-27-20"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">gcd</span><span class="p">();</span>
+<a id="__codelineno-27-21" name="__codelineno-27-21" href="#__codelineno-27-21"></a><span class="p">}</span>
+</code></pre></div>
+<p>This program contains both <code>while</code> and <code>if-else</code>, so we need to combine the two control flow structures.</p>
+<h3 id="51-identify-the-basic-blocks">5.1 Identify the Basic Blocks<a class="headerlink" href="#51-identify-the-basic-blocks" title="Permanent link">&para;</a></h3>
+<p>Following the approach above, we can divide <code>gcd</code> into these blocks:</p>
+<table>
+<thead>
+<tr>
+<th>Basic block</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>entry</code></td>
+<td>Initialize <code>a</code> and <code>b</code></td>
+</tr>
+<tr>
+<td><code>while.cond</code></td>
+<td>Test <code>b != 0</code></td>
+</tr>
+<tr>
+<td><code>while.body</code></td>
+<td>Test <code>a &gt; b</code></td>
+</tr>
+<tr>
+<td><code>if.then</code></td>
+<td>Execute <code>a = a - b</code></td>
+</tr>
+<tr>
+<td><code>if.else</code></td>
+<td>Execute <code>b = b - a</code></td>
+</tr>
+<tr>
+<td><code>if.end</code></td>
+<td>Merge the branches before the next iteration</td>
+</tr>
+<tr>
+<td><code>while.end</code></td>
+<td>Leave the loop and return <code>a</code></td>
+</tr>
+</tbody>
+</table>
+<p>The complete CFG is:</p>
+<p><img alt="The GCD control flow graph, with an if-else nested inside a while loop" src="../../assets/labs/w12/cfg-gcd.svg" /></p>
+<p>The graph shows two levels of control flow:</p>
+<ul>
+<li>The outer <code>while</code> decides whether to continue looping.</li>
+<li>The inner <code>if-else</code> selects the subtraction to perform in each iteration.</li>
+</ul>
+<p>Both branches reach <code>if.end</code>, which branches back to <code>while.cond</code> for the next condition test.</p>
+<h3 id="52-complete-llvm-ir">5.2 Complete LLVM IR<a class="headerlink" href="#52-complete-llvm-ir" title="Permanent link">&para;</a></h3>
+<p>We will continue to represent variables using <code>alloca</code>, <code>load</code>, and <code>store</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="k">define</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@gcd</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="nl">entry:</span>
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="w">    </span><span class="nv">%a.addr</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">alloca</span><span class="w"> </span><span class="kt">i32</span>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="w">    </span><span class="nv">%b.addr</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">alloca</span><span class="w"> </span><span class="kt">i32</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a>
+<a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="m">48</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%a.addr</span>
+<a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="m">18</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%b.addr</span>
+<a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a>
+<a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.cond</span>
+<a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>
+<a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a><span class="nl">while.cond:</span>
+<a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a><span class="w">    </span><span class="nv">%b.cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%b.addr</span>
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a><span class="w">    </span><span class="nv">%loop.cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">ne</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b.cond</span><span class="p">,</span><span class="w"> </span><span class="m">0</span>
+<a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%loop.cond</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.body</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.end</span>
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a><span class="nl">while.body:</span>
+<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a><span class="w">    </span><span class="nv">%a.current</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%a.addr</span>
+<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a><span class="w">    </span><span class="nv">%b.current</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%b.addr</span>
+<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a>
+<a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a><span class="w">    </span><span class="nv">%a.gt.b</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">sgt</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a.current</span><span class="p">,</span><span class="w"> </span><span class="nv">%b.current</span>
+<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%a.gt.b</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.then</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.else</span>
+<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a>
+<a id="__codelineno-28-23" name="__codelineno-28-23" href="#__codelineno-28-23"></a><span class="nl">if.then:</span>
+<a id="__codelineno-28-24" name="__codelineno-28-24" href="#__codelineno-28-24"></a><span class="w">    </span><span class="nv">%a.next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">sub</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a.current</span><span class="p">,</span><span class="w"> </span><span class="nv">%b.current</span>
+<a id="__codelineno-28-25" name="__codelineno-28-25" href="#__codelineno-28-25"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a.next</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%a.addr</span>
+<a id="__codelineno-28-26" name="__codelineno-28-26" href="#__codelineno-28-26"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+<a id="__codelineno-28-27" name="__codelineno-28-27" href="#__codelineno-28-27"></a>
+<a id="__codelineno-28-28" name="__codelineno-28-28" href="#__codelineno-28-28"></a><span class="nl">if.else:</span>
+<a id="__codelineno-28-29" name="__codelineno-28-29" href="#__codelineno-28-29"></a><span class="w">    </span><span class="nv">%b.next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">sub</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b.current</span><span class="p">,</span><span class="w"> </span><span class="nv">%a.current</span>
+<a id="__codelineno-28-30" name="__codelineno-28-30" href="#__codelineno-28-30"></a><span class="w">    </span><span class="k">store</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b.next</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%b.addr</span>
+<a id="__codelineno-28-31" name="__codelineno-28-31" href="#__codelineno-28-31"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+<a id="__codelineno-28-32" name="__codelineno-28-32" href="#__codelineno-28-32"></a>
+<a id="__codelineno-28-33" name="__codelineno-28-33" href="#__codelineno-28-33"></a><span class="nl">if.end:</span>
+<a id="__codelineno-28-34" name="__codelineno-28-34" href="#__codelineno-28-34"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.cond</span>
+<a id="__codelineno-28-35" name="__codelineno-28-35" href="#__codelineno-28-35"></a>
+<a id="__codelineno-28-36" name="__codelineno-28-36" href="#__codelineno-28-36"></a><span class="nl">while.end:</span>
+<a id="__codelineno-28-37" name="__codelineno-28-37" href="#__codelineno-28-37"></a><span class="w">    </span><span class="nv">%answer</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">load</span><span class="w"> </span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="kt">ptr</span><span class="w"> </span><span class="nv">%a.addr</span>
+<a id="__codelineno-28-38" name="__codelineno-28-38" href="#__codelineno-28-38"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%answer</span>
+<a id="__codelineno-28-39" name="__codelineno-28-39" href="#__codelineno-28-39"></a><span class="p">}</span>
+<a id="__codelineno-28-40" name="__codelineno-28-40" href="#__codelineno-28-40"></a>
+<a id="__codelineno-28-41" name="__codelineno-28-41" href="#__codelineno-28-41"></a><span class="k">define</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-28-42" name="__codelineno-28-42" href="#__codelineno-28-42"></a><span class="nl">entry:</span>
+<a id="__codelineno-28-43" name="__codelineno-28-43" href="#__codelineno-28-43"></a><span class="w">    </span><span class="nv">%result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">call</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@gcd</span><span class="p">()</span>
+<a id="__codelineno-28-44" name="__codelineno-28-44" href="#__codelineno-28-44"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%result</span>
+<a id="__codelineno-28-45" name="__codelineno-28-45" href="#__codelineno-28-45"></a><span class="p">}</span>
+</code></pre></div>
+<p>This combines the instructions introduced earlier:</p>
+<table>
+<thead>
+<tr>
+<th>SPL code or action</th>
+<th>LLVM IR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>b != 0</code></td>
+<td><code>icmp ne</code></td>
+</tr>
+<tr>
+<td><code>a &gt; b</code></td>
+<td><code>icmp sgt</code></td>
+</tr>
+<tr>
+<td>Decide whether to continue looping</td>
+<td><code>br i1</code></td>
+</tr>
+<tr>
+<td>Select an <code>if</code> branch</td>
+<td><code>br i1</code></td>
+</tr>
+<tr>
+<td><code>a = a - b</code></td>
+<td><code>sub</code> + <code>store</code></td>
+</tr>
+<tr>
+<td><code>b = b - a</code></td>
+<td><code>sub</code> + <code>store</code></td>
+</tr>
+<tr>
+<td>Finish the loop body</td>
+<td><code>br label %while.cond</code></td>
+</tr>
+<tr>
+<td>Leave the loop</td>
+<td><code>while.end</code></td>
+</tr>
+<tr>
+<td><code>return a</code></td>
+<td><code>load</code> + <code>ret</code></td>
+</tr>
+<tr>
+<td><code>gcd()</code></td>
+<td><code>call i32 @gcd()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Remember that <code>main</code> and <code>gcd</code> are separate functions, each with its own basic blocks.</p>
+<p><code>call i32 @gcd()</code> invokes <code>gcd</code>, and the <code>ret</code> in <code>gcd</code> returns control to <code>main</code>. A <code>br</code> does not transfer control from one function to the other.</p>
+<h3 id="53-what-have-we-learned-so-far">5.3 What Have We Learned So Far?<a class="headerlink" href="#53-what-have-we-learned-so-far" title="Permanent link">&para;</a></h3>
+<p>The GCD example shows how to translate a program with nested control flow into LLVM IR:</p>
+<ul>
+<li>Divide the source program's control flow regions into basic blocks.</li>
+<li>Use <code>icmp</code> to evaluate comparisons.</li>
+<li>Use <code>br</code> to select execution paths based on conditions.</li>
+<li>Use a back edge to return from the loop body to the condition block.</li>
+<li>Give every basic block an explicit terminator.</li>
+</ul>
+<p>One question remains.</p>
+<p>With <code>alloca</code>, <code>load</code>, and <code>store</code>, <code>a</code> and <code>b</code> each have a fixed storage location. We do not need to explicitly manage SSA values from different execution paths.</p>
+<p>What if we represent variables directly as SSA values instead of using memory?</p>
+<p>For example, if <code>if.then</code> and <code>if.else</code> produce different results, which result should we use after the branches merge?</p>
+<p>This brings us to another key topic: <code>phi</code>.</p>
+<h2 id="6-merging-values-from-different-paths-with-phi">6. Merging Values from Different Paths with <code>phi</code><a class="headerlink" href="#6-merging-values-from-different-paths-with-phi" title="Permanent link">&para;</a></h2>
+<h3 id="61-why-do-we-need-phi">6.1 Why Do We Need <code>phi</code>?<a class="headerlink" href="#61-why-do-we-need-phi" title="Permanent link">&para;</a></h3>
+<p>Recall the two ways of representing variables from Week 10:</p>
+<ul>
+<li>Use <code>alloca</code>, <code>load</code>, and <code>store</code> to give each source variable a fixed storage location.</li>
+<li>Represent variables directly as SSA values, using a new name for each new value.</li>
+</ul>
+<p>The first approach updates variables by changing memory contents. The second requires us to manage SSA values defined at different points in the program explicitly.</p>
+<p>Consider:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="kt">int</span><span class="w"> </span><span class="nf">chooseScore</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="w">        </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
+<a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a><span class="w">        </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>
+<a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a><span class="p">}</span>
+</code></pre></div>
+<p>If we use SSA values directly, the two branches produce different results.</p>
+<p><strong><code>if.then</code>:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="nv">%left</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">mul</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+</code></pre></div>
+<p><strong><code>if.else</code>:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="nv">%right</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">add</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b</span><span class="p">,</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+</code></pre></div>
+<p>Both branches reach <code>if.end</code>, leaving us with a question:</p>
+<p><strong>At <code>if.end</code>, should we use <code>%left</code> or <code>%right</code>?</strong></p>
+<p>The answer depends on which branch actually executed.</p>
+<p>Writing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="nv">%result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">add</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%left</span><span class="p">,</span><span class="w"> </span><span class="nv">%right</span>
+</code></pre></div>
+<p>would not express the original program's behavior. Always using just one of the results would also be incorrect.</p>
+<p>We need a way to select an SSA value based on the predecessor block from which control entered the current block.</p>
+<p>That is the purpose of <code>phi</code>.</p>
+<h3 id="62-phi-selecting-a-value-by-predecessor-block">6.2 <code>phi</code>: Selecting a Value by Predecessor Block<a class="headerlink" href="#62-phi-selecting-a-value-by-predecessor-block" title="Permanent link">&para;</a></h3>
+<p>LLVM IR provides the <code>phi</code> instruction to select among values from different predecessor blocks where control flow merges.</p>
+<p>Here is the LLVM IR for the example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="k">define</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@chooseScore</span><span class="p">(</span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="nl">entry:</span>
+<a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="w">    </span><span class="nv">%cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">sgt</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="nv">%b</span>
+<a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%cond</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.then</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.else</span>
+<a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>
+<a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a><span class="nl">if.then:</span>
+<a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a><span class="w">    </span><span class="nv">%left</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">mul</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+<a id="__codelineno-33-9" name="__codelineno-33-9" href="#__codelineno-33-9"></a>
+<a id="__codelineno-33-10" name="__codelineno-33-10" href="#__codelineno-33-10"></a><span class="nl">if.else:</span>
+<a id="__codelineno-33-11" name="__codelineno-33-11" href="#__codelineno-33-11"></a><span class="w">    </span><span class="nv">%right</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">add</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b</span><span class="p">,</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-33-12" name="__codelineno-33-12" href="#__codelineno-33-12"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+<a id="__codelineno-33-13" name="__codelineno-33-13" href="#__codelineno-33-13"></a>
+<a id="__codelineno-33-14" name="__codelineno-33-14" href="#__codelineno-33-14"></a><span class="nl">if.end:</span>
+<a id="__codelineno-33-15" name="__codelineno-33-15" href="#__codelineno-33-15"></a><span class="w">    </span><span class="nv">%result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">phi</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="nv">%left</span><span class="p">,</span><span class="w"> </span><span class="nv">%if.then</span><span class="w"> </span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="nv">%right</span><span class="p">,</span><span class="w"> </span><span class="nv">%if.else</span><span class="w"> </span><span class="p">]</span>
+<a id="__codelineno-33-16" name="__codelineno-33-16" href="#__codelineno-33-16"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%result</span>
+<a id="__codelineno-33-17" name="__codelineno-33-17" href="#__codelineno-33-17"></a><span class="p">}</span>
+</code></pre></div>
+<p>Focus on:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="nv">%result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">phi</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="nv">%left</span><span class="p">,</span><span class="w"> </span><span class="nv">%if.then</span><span class="w"> </span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="nv">%right</span><span class="p">,</span><span class="w"> </span><span class="nv">%if.else</span><span class="w"> </span><span class="p">]</span>
+</code></pre></div>
+<p>This means:</p>
+<ul>
+<li>If control enters <code>if.end</code> from <code>if.then</code>, select <code>%left</code>.</li>
+<li>If control enters <code>if.end</code> from <code>if.else</code>, select <code>%right</code>.</li>
+</ul>
+<p>The general form is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>%result = phi &lt;type&gt; [ &lt;value1&gt;, %&lt;predecessor1&gt; ], [ &lt;value2&gt;, %&lt;predecessor2&gt; ], ...
+</code></pre></div>
+<p>Each bracketed pair specifies:</p>
+<ol>
+<li>The value for that incoming path.</li>
+<li>The predecessor block from which that control flow edge originates.</li>
+</ol>
+<p>The CFG is:</p>
+<p><img alt="A phi instruction in if.end selects the value from the branch that executed" src="../../assets/labs/w12/cfg-phi-if.svg" /></p>
+<p>There are three points to understand.</p>
+<p><strong>First, <code>phi</code> is not an arithmetic operation.</strong></p>
+<p>It does not compute a result from two operands as <code>add</code> or <code>sub</code> does. It selects a value based on the actual control flow path.</p>
+<p><strong>Second, <code>phi</code> does not branch.</strong></p>
+<p>The path has already been selected by <code>br</code>. At the merge point, <code>phi</code> selects the appropriate value.</p>
+<p><strong>Third, <code>phi</code> instructions must appear at the beginning of a basic block.</strong></p>
+<p>LLVM IR requires them to precede the block's other instructions.</p>
+<p>Think of <code>phi</code> as <strong>selecting the appropriate SSA value when paths merge, based on the path that actually reached the block</strong>.</p>
+<div class="admonition note">
+<p class="admonition-title">A Subtle Detail: phi Inputs Refer to Predecessor Blocks</p>
+<p>Each input to a <code>phi</code> is associated with a predecessor block, rather than simply with a condition expression.</p>
+<p>What matters is where control actually came from when it entered the current block.</p>
+<p>Generating a <code>phi</code> therefore requires us to consider both the CFG and the SSA values. Source variable names alone are not enough to determine its inputs.</p>
+</div>
+<h3 id="63-phi-in-loops-initial-and-updated-values">6.3 <code>phi</code> in Loops: Initial and Updated Values<a class="headerlink" href="#63-phi-in-loops-initial-and-updated-values" title="Permanent link">&para;</a></h3>
+<p>Our first example used <code>if-else</code>, but <code>phi</code> also plays a key role in loops.</p>
+<p>Consider:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="kt">int</span><span class="w"> </span><span class="nf">countToFive</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>
+<a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="w">    </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>
+<a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a><span class="w">        </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>
+<a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<a id="__codelineno-36-11" name="__codelineno-36-11" href="#__codelineno-36-11"></a><span class="p">}</span>
+</code></pre></div>
+<p>The loop repeatedly updates <code>i</code>.</p>
+<p>If we represent it directly as an SSA value, we cannot simply write:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="nv">%i</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">add</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i</span><span class="p">,</span><span class="w"> </span><span class="m">1</span>
+</code></pre></div>
+<p>SSA does not allow the same name to be redefined by different instructions.</p>
+<p>How should we handle this? Consider the execution of the loop:</p>
+<ul>
+<li>On the first visit to the condition block, <code>i</code> has its initial value, <code>0</code>.</li>
+<li>Executing the body produces a new value for <code>i</code>.</li>
+<li>On the next visit to the condition block, <code>i</code> should use the value produced by the previous iteration.</li>
+</ul>
+<p>The value of <code>i</code> in the condition block therefore has two possible sources:</p>
+<ol>
+<li>The initial value, when entering the loop for the first time.</li>
+<li>The value produced by the previous iteration, on subsequent visits.</li>
+</ol>
+<p>This is exactly what <code>phi</code> handles.</p>
+<p>The LLVM IR is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="k">define</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@countToFive</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a><span class="nl">entry:</span>
+<a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.cond</span>
+<a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a>
+<a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a><span class="nl">while.cond:</span>
+<a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a><span class="w">    </span><span class="nv">%i</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">phi</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="nv">%entry</span><span class="w"> </span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="nv">%i.next</span><span class="p">,</span><span class="w"> </span><span class="nv">%while.body</span><span class="w"> </span><span class="p">]</span>
+<a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a><span class="w">    </span><span class="nv">%cond</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">slt</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i</span><span class="p">,</span><span class="w"> </span><span class="m">5</span>
+<a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%cond</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.body</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.end</span>
+<a id="__codelineno-38-9" name="__codelineno-38-9" href="#__codelineno-38-9"></a>
+<a id="__codelineno-38-10" name="__codelineno-38-10" href="#__codelineno-38-10"></a><span class="nl">while.body:</span>
+<a id="__codelineno-38-11" name="__codelineno-38-11" href="#__codelineno-38-11"></a><span class="w">    </span><span class="nv">%i.next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">add</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i</span><span class="p">,</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-38-12" name="__codelineno-38-12" href="#__codelineno-38-12"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%while.cond</span>
+<a id="__codelineno-38-13" name="__codelineno-38-13" href="#__codelineno-38-13"></a>
+<a id="__codelineno-38-14" name="__codelineno-38-14" href="#__codelineno-38-14"></a><span class="nl">while.end:</span>
+<a id="__codelineno-38-15" name="__codelineno-38-15" href="#__codelineno-38-15"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i</span>
+<a id="__codelineno-38-16" name="__codelineno-38-16" href="#__codelineno-38-16"></a><span class="p">}</span>
+</code></pre></div>
+<p>Focus on the <code>phi</code> in the condition block:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="nv">%i</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">phi</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="m">0</span><span class="p">,</span><span class="w"> </span><span class="nv">%entry</span><span class="w"> </span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="nv">%i.next</span><span class="p">,</span><span class="w"> </span><span class="nv">%while.body</span><span class="w"> </span><span class="p">]</span>
+</code></pre></div>
+<p>It selects:</p>
+<ul>
+<li>The initial value <code>0</code> when control first enters <code>while.cond</code> from <code>entry</code>.</li>
+<li><code>%i.next</code>, computed by the previous iteration, when control returns from <code>while.body</code>.</li>
+</ul>
+<p>The CFG is:</p>
+<p><img alt="A phi in the loop header selects either the initial value or the value from the previous iteration" src="../../assets/labs/w12/cfg-phi-loop.svg" /></p>
+<p>This handles the variable update across loop iterations.</p>
+<h3 id="64-ssa-in-loops-why-can-an-instruction-execute-more-than-once">6.4 SSA in Loops: Why Can an Instruction Execute More Than Once?<a class="headerlink" href="#64-ssa-in-loops-why-can-an-instruction-execute-more-than-once" title="Permanent link">&para;</a></h3>
+<p>You may be wondering: if the <code>while</code> loop runs many times, doesn't this instruction execute repeatedly?</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="nv">%i.next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">add</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i</span><span class="p">,</span><span class="w"> </span><span class="m">1</span>
+</code></pre></div>
+<p>Wouldn't that violate the single-assignment rule?</p>
+<p>Recall what <strong>static single assignment</strong> means in Week 10.</p>
+<p>SSA requires each SSA name to have a single definition site in the static LLVM IR program text. It does not require an instruction to execute only once at runtime.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="nv">%i.next</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">add</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%i</span><span class="p">,</span><span class="w"> </span><span class="m">1</span>
+</code></pre></div>
+<p>has just one definition site in the IR. Because it is inside a loop, however, the instruction may execute many times at runtime.</p>
+<p>Each execution computes a new result using the current <code>%i</code>.</p>
+<p>When control returns to <code>while.cond</code>, the <code>phi</code> selects the <code>%i.next</code> produced by the previous iteration along the back edge.</p>
+<p><strong>A single static definition site can produce different results across dynamic executions.</strong></p>
+<p>This is how SSA represents variable updates in loops.</p>
+<div class="admonition tip">
+<p class="admonition-title">Static Single Assignment Does Not Mean One Assignment at Runtime</p>
+<p>SSA constrains where values are defined in the program text, rather than how many times the program executes an instruction.</p>
+<p>An LLVM IR instruction inside a loop may execute many times at runtime while still having only one definition site in the static program.</p>
+<p>This is consistent with the meaning of <em>static single assignment</em> discussed in Week 10.</p>
+</div>
+<h3 id="65-alloca-and-phi-which-approach-should-we-use">6.5 <code>alloca</code> and <code>phi</code>: Which Approach Should We Use?<a class="headerlink" href="#65-alloca-and-phi-which-approach-should-we-use" title="Permanent link">&para;</a></h3>
+<p>We have now seen how both approaches to mutable variables work with control flow.</p>
+<p>With <code>alloca</code>, <code>load</code>, and <code>store</code>, a variable has a fixed storage location. Different paths can use <code>store</code> to update the same memory, and a later <code>load</code> reads the current value.</p>
+<p>When using SSA values directly, each calculation produces a new value. Where paths merge, <code>phi</code> selects the correct one.</p>
+<p>Both approaches can represent mutable variables correctly, but they require different code generation strategies.</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th><code>alloca</code> + <code>load/store</code></th>
+<th>Direct SSA values + <code>phi</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Variable representation</td>
+<td>A fixed storage location</td>
+<td>Different SSA values</td>
+</tr>
+<tr>
+<td>Variable update</td>
+<td>Modify memory with <code>store</code></td>
+<td>Produce a new SSA value</td>
+</tr>
+<tr>
+<td>Merging branches</td>
+<td>Read the current value with a later <code>load</code></td>
+<td>Select the appropriate value with <code>phi</code></td>
+</tr>
+<tr>
+<td>Loop updates</td>
+<td>Repeated memory reads and writes</td>
+<td>A <code>phi</code> in the loop header</td>
+</tr>
+<tr>
+<td>Code generation</td>
+<td>Relatively simple, with uniform rules</td>
+<td>Requires tracking values across paths</td>
+</tr>
+<tr>
+<td>IR representation</td>
+<td>Usually includes additional memory operations</td>
+<td>Usually more direct and compact</td>
+</tr>
+</tbody>
+</table>
+<p>For an educational IR generator, <code>alloca</code>, <code>load</code>, and <code>store</code> are usually easier to implement. The generator does not have to determine explicitly which SSA value represents each variable at every control flow merge.</p>
+<p>Using SSA values directly can avoid unnecessary memory operations, make data dependencies clearer, and provide a useful form for later optimization.</p>
+<p>There is another connection to keep in mind:</p>
+<p><strong>Not every <code>if</code> or <code>while</code> requires a <code>phi</code>.</strong></p>
+<p>If we use the <code>alloca</code> approach, updates happen in memory, so we generally do not need to generate additional <code>phi</code> instructions for those updates.</p>
+<p>We need to consider <code>phi</code> when representing variables directly as SSA values and reconciling values from different control flow paths.</p>
+<p>Real compilers can use both approaches. A frontend can first generate LLVM IR that uses memory, and later optimizations can convert suitable memory operations into SSA values and <code>phi</code> instructions.</p>
+<div class="admonition note">
+<p class="admonition-title">What Does Clang Do in Practice?</p>
+<p>In a common Clang code generation workflow, mutable local variables are initially represented as memory locations using <code>alloca</code>, <code>load</code>, and <code>store</code>.</p>
+<p>With suitable LLVM optimizations enabled, <em>memory-to-register promotion</em>, often called <code>mem2reg</code>, can turn eligible local memory variables into SSA values and insert <code>phi</code> instructions where needed.</p>
+<p>The two variable representation strategies from Week 10 are therefore related. They can appear at different stages of the same compilation pipeline:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>Source program
+<a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a>   |
+<a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a>   v
+<a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a>Clang generates LLVM IR using memory
+<a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a>   |
+<a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a>   v
+<a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a>LLVM optimization
+<a id="__codelineno-42-8" name="__codelineno-42-8" href="#__codelineno-42-8"></a>   |
+<a id="__codelineno-42-9" name="__codelineno-42-9" href="#__codelineno-42-9"></a>   v
+<a id="__codelineno-42-10" name="__codelineno-42-10" href="#__codelineno-42-10"></a>SSA values + phi
+</code></pre></div>
+<p>This helps explain why the number of <code>alloca</code>, <code>load</code>, and <code>store</code> instructions may differ when you compare LLVM IR generated by Clang at <code>-O0</code> and <code>-O1</code>.</p>
+<p>For now, you only need to understand how <code>mem2reg</code> relates to the two approaches; its implementation details are outside our scope.</p>
+</div>
+<h2 id="7-short-circuit-evaluation-control-flow-within-expressions">7. Short-Circuit Evaluation: Control Flow Within Expressions<a class="headerlink" href="#7-short-circuit-evaluation-control-flow-within-expressions" title="Permanent link">&para;</a></h2>
+<p>So far, we have focused on control flow in statements such as <code>if</code> and <code>while</code>. Expressions can also involve control flow.</p>
+<p>Consider this SPL program:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="kt">int</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a>
+<a id="__codelineno-43-6" name="__codelineno-43-6" href="#__codelineno-43-6"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-43-7" name="__codelineno-43-7" href="#__codelineno-43-7"></a><span class="p">}</span>
+</code></pre></div>
+<p>The condition uses the logical operator <code>&amp;&amp;</code>.</p>
+<p>In C-like languages, <code>&amp;&amp;</code> uses <strong>short-circuit evaluation</strong>:</p>
+<ul>
+<li>Evaluate the right operand only if the left operand is true.</li>
+<li>If the left operand is false, the whole expression is false, and the right operand is skipped.</li>
+</ul>
+<p>For example, when <code>a == 0</code>, we must skip <code>b / a</code> to avoid division by zero.</p>
+<p>We therefore cannot simply evaluate both operands and combine their results with LLVM IR's <code>and</code> instruction.</p>
+<p><code>and</code> operates on two values that have already been computed. It does not prevent the right operand from being evaluated.</p>
+<h3 id="71-implementing-short-circuit-evaluation-with-basic-blocks">7.1 Implementing Short-Circuit Evaluation with Basic Blocks<a class="headerlink" href="#71-implementing-short-circuit-evaluation-with-basic-blocks" title="Permanent link">&para;</a></h3>
+<p>We can implement short-circuit evaluation using basic blocks and conditional branches.</p>
+<p>For:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="n">a</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">2</span>
+</code></pre></div>
+<p>execution proceeds as follows:</p>
+<ol>
+<li>Evaluate <code>a != 0</code>.</li>
+<li>If false, go directly to <code>if.end</code>, skipping the right operand.</li>
+<li>If true, enter a new block and evaluate <code>b / a &gt; 2</code>.</li>
+<li>Use the right operand's result to decide whether to enter <code>if.then</code>.</li>
+</ol>
+<p>The CFG is:</p>
+<p><img alt="Short-circuit AND evaluates the right operand only when the left operand is true" src="../../assets/labs/w12/cfg-short-circuit-and.svg" /></p>
+<p>The LLVM IR is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a><span class="k">define</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@check</span><span class="p">(</span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a><span class="nl">entry:</span>
+<a id="__codelineno-45-3" name="__codelineno-45-3" href="#__codelineno-45-3"></a><span class="w">    </span><span class="nv">%lhs</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">ne</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="m">0</span>
+<a id="__codelineno-45-4" name="__codelineno-45-4" href="#__codelineno-45-4"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%lhs</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%and.rhs</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+<a id="__codelineno-45-5" name="__codelineno-45-5" href="#__codelineno-45-5"></a>
+<a id="__codelineno-45-6" name="__codelineno-45-6" href="#__codelineno-45-6"></a><span class="nl">and.rhs:</span>
+<a id="__codelineno-45-7" name="__codelineno-45-7" href="#__codelineno-45-7"></a><span class="w">    </span><span class="nv">%div</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">sdiv</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b</span><span class="p">,</span><span class="w"> </span><span class="nv">%a</span>
+<a id="__codelineno-45-8" name="__codelineno-45-8" href="#__codelineno-45-8"></a><span class="w">    </span><span class="nv">%rhs</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">sgt</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%div</span><span class="p">,</span><span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-45-9" name="__codelineno-45-9" href="#__codelineno-45-9"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%rhs</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.then</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+<a id="__codelineno-45-10" name="__codelineno-45-10" href="#__codelineno-45-10"></a>
+<a id="__codelineno-45-11" name="__codelineno-45-11" href="#__codelineno-45-11"></a><span class="nl">if.then:</span>
+<a id="__codelineno-45-12" name="__codelineno-45-12" href="#__codelineno-45-12"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-45-13" name="__codelineno-45-13" href="#__codelineno-45-13"></a>
+<a id="__codelineno-45-14" name="__codelineno-45-14" href="#__codelineno-45-14"></a><span class="nl">if.end:</span>
+<a id="__codelineno-45-15" name="__codelineno-45-15" href="#__codelineno-45-15"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="m">0</span>
+<a id="__codelineno-45-16" name="__codelineno-45-16" href="#__codelineno-45-16"></a><span class="p">}</span>
+</code></pre></div>
+<p>The key instruction is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%lhs</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%and.rhs</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+</code></pre></div>
+<p>Execution enters <code>and.rhs</code> and evaluates the right operand only when the left operand is true. If the left operand is false, it skips the right operand entirely.</p>
+<p>This implements the short-circuit behavior of <code>&amp;&amp;</code>.</p>
+<h3 id="72-short-circuit-evaluation-of">7.2 Short-Circuit Evaluation of <code>||</code><a class="headerlink" href="#72-short-circuit-evaluation-of" title="Permanent link">&para;</a></h3>
+<p>For <code>||</code>, the rule is reversed:</p>
+<ul>
+<li>If the left operand is true, the whole expression is true, and the right operand is skipped.</li>
+<li>Evaluate the right operand only if the left operand is false.</li>
+</ul>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a><span class="kt">int</span><span class="w"> </span><span class="nf">checkOr</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-47-2" name="__codelineno-47-2" href="#__codelineno-47-2"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-47-3" name="__codelineno-47-3" href="#__codelineno-47-3"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<a id="__codelineno-47-4" name="__codelineno-47-4" href="#__codelineno-47-4"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-47-5" name="__codelineno-47-5" href="#__codelineno-47-5"></a>
+<a id="__codelineno-47-6" name="__codelineno-47-6" href="#__codelineno-47-6"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-47-7" name="__codelineno-47-7" href="#__codelineno-47-7"></a><span class="p">}</span>
+</code></pre></div>
+<p>First test <code>a == 0</code>:</p>
+<ul>
+<li>If true, go directly to <code>if.then</code>.</li>
+<li>Otherwise, enter a new block to evaluate <code>b / a &gt; 2</code>.</li>
+</ul>
+<p>The CFG is:</p>
+<p><img alt="Short-circuit OR skips the right operand when the left operand is true" src="../../assets/labs/w12/cfg-short-circuit-or.svg" /></p>
+<p>The LLVM IR is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a><span class="k">define</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="vg">@checkOr</span><span class="p">(</span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-48-2" name="__codelineno-48-2" href="#__codelineno-48-2"></a><span class="nl">entry:</span>
+<a id="__codelineno-48-3" name="__codelineno-48-3" href="#__codelineno-48-3"></a><span class="w">    </span><span class="nv">%lhs</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">eq</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%a</span><span class="p">,</span><span class="w"> </span><span class="m">0</span>
+<a id="__codelineno-48-4" name="__codelineno-48-4" href="#__codelineno-48-4"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%lhs</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.then</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%or.rhs</span>
+<a id="__codelineno-48-5" name="__codelineno-48-5" href="#__codelineno-48-5"></a>
+<a id="__codelineno-48-6" name="__codelineno-48-6" href="#__codelineno-48-6"></a><span class="nl">or.rhs:</span>
+<a id="__codelineno-48-7" name="__codelineno-48-7" href="#__codelineno-48-7"></a><span class="w">    </span><span class="nv">%div</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">sdiv</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%b</span><span class="p">,</span><span class="w"> </span><span class="nv">%a</span>
+<a id="__codelineno-48-8" name="__codelineno-48-8" href="#__codelineno-48-8"></a><span class="w">    </span><span class="nv">%rhs</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">icmp</span><span class="w"> </span><span class="k">sgt</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="nv">%div</span><span class="p">,</span><span class="w"> </span><span class="m">2</span>
+<a id="__codelineno-48-9" name="__codelineno-48-9" href="#__codelineno-48-9"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%rhs</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.then</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.end</span>
+<a id="__codelineno-48-10" name="__codelineno-48-10" href="#__codelineno-48-10"></a>
+<a id="__codelineno-48-11" name="__codelineno-48-11" href="#__codelineno-48-11"></a><span class="nl">if.then:</span>
+<a id="__codelineno-48-12" name="__codelineno-48-12" href="#__codelineno-48-12"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="m">1</span>
+<a id="__codelineno-48-13" name="__codelineno-48-13" href="#__codelineno-48-13"></a>
+<a id="__codelineno-48-14" name="__codelineno-48-14" href="#__codelineno-48-14"></a><span class="nl">if.end:</span>
+<a id="__codelineno-48-15" name="__codelineno-48-15" href="#__codelineno-48-15"></a><span class="w">    </span><span class="k">ret</span><span class="w"> </span><span class="kt">i32</span><span class="w"> </span><span class="m">0</span>
+<a id="__codelineno-48-16" name="__codelineno-48-16" href="#__codelineno-48-16"></a><span class="p">}</span>
+</code></pre></div>
+<p>Here:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%lhs</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%if.then</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%or.rhs</span>
+</code></pre></div>
+<p>branches directly to <code>if.then</code> when the left condition is true. Only a false condition enters <code>or.rhs</code> to evaluate the right operand.</p>
+<p>Both <code>&amp;&amp;</code> and <code>||</code> can therefore be implemented with basic blocks and conditional branches.</p>
+<div class="admonition note">
+<p class="admonition-title">Logical Instructions and Short-Circuit Evaluation Serve Different Roles</p>
+<p>LLVM IR's <code>and</code> and <code>or</code> instructions perform bitwise operations on integer or Boolean values that have already been computed.</p>
+<p>The source language's <code>&amp;&amp;</code> and <code>||</code> also specify short-circuit evaluation behavior.</p>
+<p>Translating them requires control flow that preserves this behavior; a direct mapping to <code>and</code> or <code>or</code> is not sufficient.</p>
+<p>When short-circuit evaluation is not needed, <code>and</code> and <code>or</code> can still combine existing <code>i1</code> values.</p>
+</div>
+<h3 id="73-what-if-a-logical-expression-must-produce-a-value">7.3 What If a Logical Expression Must Produce a Value?<a class="headerlink" href="#73-what-if-a-logical-expression-must-produce-a-value" title="Permanent link">&para;</a></h3>
+<p>The examples above use logical expressions directly as <code>if</code> conditions. What if we want to assign the result of a logical expression to a variable?</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<a id="__codelineno-50-2" name="__codelineno-50-2" href="#__codelineno-50-2"></a><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">b</span><span class="p">;</span>
+</code></pre></div>
+<p>The expression must now both control whether the right operand is evaluated and produce a final Boolean value.</p>
+<p>In SSA form, we can use <code>phi</code> to merge the results from different paths. Alternatively, we can store the result in a temporary memory location.</p>
+<p>Assuming each operand is converted to <code>i1</code> when evaluated, the control flow has this form:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a><span class="nl">entry:</span>
+<a id="__codelineno-51-2" name="__codelineno-51-2" href="#__codelineno-51-2"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="nv">%lhs</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%and.rhs</span><span class="p">,</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%and.end</span>
+<a id="__codelineno-51-3" name="__codelineno-51-3" href="#__codelineno-51-3"></a>
+<a id="__codelineno-51-4" name="__codelineno-51-4" href="#__codelineno-51-4"></a><span class="nl">and.rhs:</span>
+<a id="__codelineno-51-5" name="__codelineno-51-5" href="#__codelineno-51-5"></a><span class="w">    </span><span class="k">br</span><span class="w"> </span><span class="kt">label</span><span class="w"> </span><span class="nv">%and.end</span>
+<a id="__codelineno-51-6" name="__codelineno-51-6" href="#__codelineno-51-6"></a>
+<a id="__codelineno-51-7" name="__codelineno-51-7" href="#__codelineno-51-7"></a><span class="nl">and.end:</span>
+<a id="__codelineno-51-8" name="__codelineno-51-8" href="#__codelineno-51-8"></a><span class="w">    </span><span class="nv">%result</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">phi</span><span class="w"> </span><span class="kt">i1</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="k">false</span><span class="p">,</span><span class="w"> </span><span class="nv">%entry</span><span class="w"> </span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="nv">%rhs</span><span class="p">,</span><span class="w"> </span><span class="nv">%and.rhs</span><span class="w"> </span><span class="p">]</span>
+</code></pre></div>
+<p>Here, <code>%lhs</code> represents the left operand's Boolean value, and <code>%rhs</code> represents the right operand's Boolean value, evaluated in <code>and.rhs</code>. The fragment shows the branching and merge; the operand evaluation instructions are omitted.</p>
+<ul>
+<li>If the left operand is false, the result is immediately <code>false</code>.</li>
+<li>If the left operand is true, execution enters <code>and.rhs</code>, and the final result is <code>%rhs</code>.</li>
+</ul>
+<p><code>phi</code> can therefore merge results from short-circuit evaluation as well as results from <code>if-else</code> branches.</p>
+<div class="admonition tip">
+<p class="admonition-title">Short-Circuit Evaluation Controls What Executes</p>
+<p>Consider:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a><span class="n">a</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">2</span>
+</code></pre></div>
+<p>Computing both operands before combining their results might appear sufficient if we considered only the final truth value.</p>
+<p>Doing so, however, changes the program's behavior. The right operand may have side effects or perform an operation that must not occur, such as division by zero.</p>
+<p>Short-circuit evaluation determines which expressions execute, as well as the final result.</p>
+<p>This is why a compiler must preserve expression evaluation order when generating code.</p>
+</div>
+<h2 id="8-summary">8. Summary<a class="headerlink" href="#8-summary" title="Permanent link">&para;</a></h2>
+<p>We began this week with a question:</p>
+<p><strong>How do we translate conditional execution and loops in a high-level language into LLVM IR?</strong></p>
+<p>We have developed the following ideas.</p>
+<h3 id="basic-blocks-and-control-flow-graphs">Basic Blocks and Control Flow Graphs<a class="headerlink" href="#basic-blocks-and-control-flow-graphs" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A basic block groups instructions that execute in sequence.</li>
+<li>Every basic block must end with a terminator.</li>
+<li>A CFG is a directed graph describing possible transfers of control between basic blocks.</li>
+<li>Nodes represent blocks; edges represent possible transfers of control.</li>
+</ul>
+<h3 id="conditional-branches">Conditional Branches<a class="headerlink" href="#conditional-branches" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>icmp</code> compares two operands and produces an <code>i1</code> result.</li>
+<li><code>br i1</code> selects a basic block based on a condition.</li>
+<li><code>br label</code> branches unconditionally.</li>
+<li><code>ret</code> ends a function and returns its result.</li>
+</ul>
+<h3 id="branches-and-loops">Branches and Loops<a class="headerlink" href="#branches-and-loops" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>if-else</code> uses conditional branches to select a path, with paths merging where needed.</li>
+<li>A <code>while</code> loop typically has a condition block, a body, and an exit.</li>
+<li>A back edge returns control from the body to the condition block.</li>
+<li>Multiple basic blocks can be combined to represent nested control flow in more complex programs.</li>
+</ul>
+<h3 id="values-from-different-paths">Values from Different Paths<a class="headerlink" href="#values-from-different-paths" title="Permanent link">&para;</a></h3>
+<ul>
+<li>When variables are represented directly as SSA values, each calculation produces a new value.</li>
+<li><code>phi</code> selects an SSA value based on the predecessor from which control entered the current block.</li>
+<li><code>phi</code> can merge values from branches and carry values across loop iterations.</li>
+<li>Using <code>alloca</code>, <code>load</code>, and <code>store</code> and using SSA values directly are two approaches to representing variables.</li>
+</ul>
+<h3 id="short-circuit-evaluation">Short-Circuit Evaluation<a class="headerlink" href="#short-circuit-evaluation" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>&amp;&amp;</code> evaluates the right operand only if the left operand is true.</li>
+<li><code>||</code> evaluates the right operand only if the left operand is false.</li>
+<li>Short-circuit evaluation requires conditional branches and basic blocks; simply using <code>and</code> or <code>or</code> does not preserve it.</li>
+</ul>
+<p>The central idea is:</p>
+<p><strong>LLVM IR represents the control flow of sequences, branches, loops, and short-circuit expressions through basic blocks and terminators. In SSA form, <code>phi</code> instructions merge values from different control flow paths.</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        <div class="md-copyright">
+    <div class="md-copyright__highlight">
+        commit: 
+        <a href="/commit/047e6172, 2026-12-04 21:02:06+08:00" target="_blank" rel="noopener">
+            047e6172, 2026-12-04 21:02:06+08:00
+        </a>
+    </div>
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.path", "navigation.tabs", "navigation.tabs.sticky"], "search": "../../../assets/javascripts/workers/search.b8dbb3d2.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.ad660dcc.min.js"></script>
+      
+    
+  </body>
+</html>
